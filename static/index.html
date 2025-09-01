@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Gateway Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🚀 API Gateway Dashboard</h1>
+                <p>Высоконагруженный API Gateway с мониторингом в реальном времени</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="refreshData()">🔄 Обновить</button>
+                <button class="btn btn-secondary" onclick="showConfig()">⚙️ Настройки</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Statistics Cards -->
+            <section class="stats-section">
+                <h2>📊 Общая статистика</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="total-requests">0</div>
+                        <div class="stat-label">Всего запросов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-value" id="rps">0</div>
+                        <div class="stat-label">Запросов/сек</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚫</div>
+                        <div class="stat-value" id="blocked-requests">0</div>
+                        <div class="stat-label">Заблокировано</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-value" id="active-users">0</div>
+                        <div class="stat-label">Активных пользователей</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services Status -->
+            <section class="services-section">
+                <h2>🔗 Статус сервисов</h2>
+                <div class="services-grid" id="services-grid">
+                    <!-- Services will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Cache Statistics -->
+            <section class="cache-section">
+                <h2>💾 Статистика кэша</h2>
+                <div class="cache-stats">
+                    <div class="cache-metric">
+                        <span class="metric-label">Hits:</span>
+                        <span class="metric-value" id="cache-hits">0</span>
+                    </div>
+                    <div class="cache-metric">
+                        <span class="metric-label">Misses:</span>
+                        <span class="metric-value" id="cache-misses">0</span>
+                    </div>
+                    <div class="cache-metric">
+                        <span class="metric-label">Keys:</span>
+                        <span class="metric-value" id="cache-keys">0</span>
+                    </div>
+                    <div class="cache-metric">
+                        <span class="metric-label">Memory:</span>
+                        <span class="metric-value" id="cache-memory">0 MB</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Performance Chart -->
+            <section class="chart-section">
+                <h2>📈 График производительности</h2>
+                <div class="chart-container">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Recent Requests -->
+            <section class="requests-section">
+                <h2>📝 Последние запросы</h2>
+                <div class="requests-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Метод</th>
+                                <th>Путь</th>
+                                <th>Статус</th>
+                                <th>Время ответа</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requests-tbody">
+                            <!-- Requests will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modals -->
+        <div id="config-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>⚙️ Настройки API Gateway</h3>
+                    <span class="close" onclick="closeModal('config-modal')">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="config-group">
+                        <label>Rate Limit (запросов/сек):</label>
+                        <input type="number" id="rate-limit-rps" value="100" min="1" max="10000">
+                    </div>
+                    <div class="config-group">
+                        <label>Cache TTL (секунды):</label>
+                        <input type="number" id="cache-ttl" value="300" min="1" max="3600">
+                    </div>
+                    <div class="config-group">
+                        <label>Timeout (миллисекунды):</label>
+                        <input type="number" id="timeout-ms" value="30000" min="1000" max="300000">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="saveConfig()">💾 Сохранить</button>
+                    <button class="btn btn-secondary" onclick="closeModal('config-modal')">❌ Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

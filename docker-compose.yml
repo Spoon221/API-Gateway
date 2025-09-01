@@ -1,0 +1,80 @@
+services:
+  # Redis для кэширования и rate limiting
+  redis:
+    image: redis:7-alpine
+    container_name: api_gateway_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # API Gateway
+  api-gateway:
+    build: .
+    container_name: api_gateway_app
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - PORT=8080
+      - METRICS_PORT=9090
+      - JWT_SECRET=your-super-secret-jwt-key-change-in-production
+      - CACHE_TTL=5m
+      - RATE_LIMIT_RPS=100
+      - RATE_LIMIT_BURST=200
+      - RATE_LIMIT_WINDOW=1m
+      - LOG_LEVEL=info
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Демо-сервисы для тестирования
+  users-service:
+    image: nginx:alpine
+    container_name: api_gateway_users_service
+    ports:
+      - "8081:80"
+    volumes:
+      - ./demo-services/users-service.conf:/etc/nginx/conf.d/default.conf
+    restart: unless-stopped
+
+  orders-service:
+    image: nginx:alpine
+    container_name: api_gateway_orders_service
+    ports:
+      - "8082:80"
+    volumes:
+      - ./demo-services/orders-service.conf:/etc/nginx/conf.d/default.conf
+    restart: unless-stopped
+
+  payments-service:
+    image: nginx:alpine
+    container_name: api_gateway_payments_service
+    ports:
+      - "8083:80"
+    volumes:
+      - ./demo-services/payments-service.conf:/etc/nginx/conf.d/default.conf
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+    driver: local
+
+networks:
+  default:
+    name: api_gateway_network
